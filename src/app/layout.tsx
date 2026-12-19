@@ -5,7 +5,6 @@ import Footer from "@/components/footer";
 import Loading from "@/components/loading";
 import Watermark from "@/components/watermark";
 import { GeistSansNonVariable } from "geist/font/sans-non-variable";
-import { GeistMono } from "geist/font/mono";
 import { GeistPixelSquare } from "geist/font/pixel";
 import "./globals.css";
 
@@ -64,7 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSansNonVariable.variable} ${GeistMono.variable} ${GeistPixelSquare.variable} ${devanagari.variable}`}
+      className={`${GeistSansNonVariable.variable} ${GeistPixelSquare.variable} ${devanagari.variable}`}
     >
       <head>
         <script
