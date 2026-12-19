@@ -8,7 +8,7 @@ export const generateStaticParams = async () =>
 
 /** Extract a clean description snippet from a bit's content. */
 function getSnippet(content: string, maxLen = 155): string {
-  const clean = content.replace(/`[^`]*`/g, '').replace(/\s+/g, ' ').trim();
+  const clean = content.replace(/\s+/g, ' ').trim();
   if (clean.length <= maxLen) return clean;
   return clean.slice(0, clean.lastIndexOf(' ', maxLen)) + '...';
 }
@@ -22,26 +22,40 @@ export async function generateMetadata({
   const bit = bits.find((b) => b.slug === slug);
   if (!bit) return { title: 'bit not found' };
 
-  const title = `${bit.title} - parthesh purohit`;
+  const title = `${bit.title} | parthesh purohit`;
   const description = getSnippet(bit.content);
   const url = `https://parthesh.in/bits/${bit.slug}`;
 
   return {
-    title: { absolute: title },
+    title: bit.title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'article', publishedTime: bit.isoDate, authors: ['https://parthesh.in'] },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'article',
+      locale: 'en_US',
+      siteName: 'parthesh purohit',
+      publishedTime: bit.isoDate,
+      authors: ['https://parthesh.in'],
+    },
+    twitter: { card: 'summary_large_image', title, description, creator: '@parthesh28' },
   };
 }
 
-export default async function BitDetail({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BitDetail({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const bit = bits.find((b) => b.slug === slug);
   if (!bit) notFound();
 
   const pageUrl = `https://parthesh.in/bits/${bit.slug}`;
   const snippet = getSnippet(bit.content);
+  const paragraphs = bit.content.split(/\n\n+/);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -53,36 +67,45 @@ export default async function BitDetail({ params }: { params: Promise<{ slug: st
     dateModified: bit.isoDate,
     articleBody: bit.content,
     url: pageUrl,
-    author: { '@type': 'Person', name: 'Parthesh Purohit', url: 'https://parthesh.in' },
-    publisher: { '@type': 'Person', name: 'Parthesh Purohit', url: 'https://parthesh.in' },
+    author: { '@type': 'Person', name: 'parthesh purohit', url: 'https://parthesh.in' },
+    publisher: { '@type': 'Person', name: 'parthesh purohit', url: 'https://parthesh.in' },
   };
 
   return (
     <main
       id="main-content"
-      className="flex-1 min-h-0 w-full flex flex-col items-center justify-center px-4 py-2 overflow-hidden"
+      className="relative z-10 flex-1 min-h-0 w-full overflow-y-auto px-4 py-2 flex"
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <article className="w-full max-w-[92vw] md:max-w-3xl max-h-full flex flex-col gap-4 md:gap-5 overflow-y-auto">
+      <article className="my-auto mx-auto w-full max-w-[92vw] md:max-w-3xl flex flex-col gap-4 md:gap-5">
 
-        <header className="flex items-center justify-between shrink-0">
-          <Link href="/bits" aria-label="back to bits list" className="text-[clamp(12px,calc(6.97px_+_0.75dvh),14px)] md:text-sm font-bold font-pixel-square">
-            &lt; back
+        <header className="flex items-center justify-between gap-4 shrink-0">
+          <Link
+            href="/bits"
+            aria-label="back to bits list"
+            className="text-base md:text-lg font-bold"
+          >
+            <span aria-hidden="true">&lt; </span>
+            <span className="underline underline-offset-2 decoration-2">back</span>
           </Link>
-          <div className="flex items-center gap-2 text-[clamp(12px,calc(6.97px_+_0.75dvh),14px)] font-bold font-pixel-square opacity-70">
+          <div className="text-[clamp(12px,1.7dvh,14px)] md:text-sm font-bold opacity-70">
             <span>{bit.date}</span>
           </div>
         </header>
 
-        <h1 className="text-[clamp(24px,calc(14.94px_+_1.36dvh),27.6px)] md:text-4xl font-bold">{bit.title}</h1>
+        <h1 className="text-[clamp(24px,3dvh,28px)] md:text-4xl font-bold leading-tight">{bit.title}</h1>
 
-        <p className="text-[clamp(14px,calc(8.97px_+_0.75dvh),16px)] md:text-base leading-relaxed font-medium whitespace-pre-wrap">
-          {bit.content}
-        </p>
+        <div className="flex flex-col gap-4 text-[clamp(14px,1.9dvh,16px)] md:text-base leading-relaxed font-medium">
+          {paragraphs.map((paragraph, idx) => (
+            <p key={idx} className="whitespace-pre-line">
+              {paragraph}
+            </p>
+          ))}
+        </div>
 
       </article>
     </main>

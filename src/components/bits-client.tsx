@@ -1,107 +1,291 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { bits } from '@/utils/bits'
 
-const ITEMS_PER_PAGE = 3;
-const FILTERS = ['tech', 'life'] as const;
+const DESKTOP_QUERY = '(min-width: 768px)';
+const LOCATION_EVENT = 'bits:locationchange';
+
+function subscribeToDesktop(onStoreChange: () => void) {
+  const mql = window.matchMedia(DESKTOP_QUERY);
+  mql.addEventListener('change', onStoreChange);
+  return () => mql.removeEventListener('change', onStoreChange);
+}
+
+function subscribeToSearch(onStoreChange: () => void) {
+  window.addEventListener('popstate', onStoreChange);
+  window.addEventListener(LOCATION_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener('popstate', onStoreChange);
+    window.removeEventListener(LOCATION_EVENT, onStoreChange);
+  };
+}
+
+function updateUrlParams(nextQuery: string, nextPageZeroBased: number) {
+  const params = new URLSearchParams();
+  if (nextQuery) params.set('q', nextQuery);
+  if (nextPageZeroBased > 0) params.set('page', String(nextPageZeroBased + 1));
+  const qs = params.toString();
+  window.history.replaceState(null, '', qs ? `/bits?${qs}` : '/bits');
+  window.dispatchEvent(new Event(LOCATION_EVENT));
+}
+
+function renderHighlightedTitle(title: string, query: string) {
+  if (!query) return title;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(${escaped})`, 'gi');
+  return title.split(regex).map((part, idx) =>
+    part.toLowerCase() === query ? (
+      <mark key={idx} className="bg-[var(--text-color)] text-[var(--item-color)] px-0.5">
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
+}
 
 export default function BitsClient() {
-  const [filter, setFilter] = useState<'tech' | 'life'>('tech');
-  const [currentPage, setCurrentPage] = useState(0);
+  const search = useSyncExternalStore(
+    subscribeToSearch,
+    () => window.location.search,
+    () => ''
+  );
 
-  const filteredBits = bits.filter((bit) => bit.type === filter);
-  const totalPages = Math.max(1, Math.ceil(filteredBits.length / ITEMS_PER_PAGE));
-  const displayedBits = filteredBits.slice(currentPage * ITEMS_PER_PAGE, (currentPage + 1) * ITEMS_PER_PAGE);
+  const searchParams = new URLSearchParams(search);
+  const query = searchParams.get('q') ?? '';
+  const normalizedQuery = query.trim().toLowerCase();
 
-  const handleFilterChange = (next: 'tech' | 'life') => {
-    if (filter === next) return;
-    setFilter(next);
-    setCurrentPage(0);
+  const [searchExpanded, setSearchExpanded] = useState(false);
+  const isSearchOpen = searchExpanded || query.length > 0;
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const matchingBits = normalizedQuery
+    ? bits.filter((bit) => bit.title.toLowerCase().includes(normalizedQuery))
+    : bits;
+
+  const isDesktop = useSyncExternalStore(
+    subscribeToDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => true
+  );
+  const itemsPerPage = isDesktop ? 4 : 3;
+
+  const totalPages = Math.max(1, Math.ceil(matchingBits.length / itemsPerPage));
+  const parsedPage = Number.parseInt(searchParams.get('page') ?? '1', 10);
+  const currentPage = Number.isFinite(parsedPage)
+    ? Math.min(Math.max(parsedPage - 1, 0), totalPages - 1)
+    : 0;
+
+  const displayedBits = matchingBits.slice(
+    currentPage * itemsPerPage,
+    (currentPage + 1) * itemsPerPage
+  );
+
+  const focusInput = () => {
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  useEffect(() => {
+    const handleGlobalKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      setSearchExpanded(true);
+      focusInput();
+    };
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => window.removeEventListener('keydown', handleGlobalKey);
+  }, []);
+
+  const toggleSearch = () => {
+    if (isSearchOpen) {
+      setSearchExpanded(false);
+      if (query) updateUrlParams('', 0);
+      inputRef.current?.blur();
+    } else {
+      setSearchExpanded(true);
+      focusInput();
+    }
+  };
+
+  const handleQueryChange = (next: string) => {
+    updateUrlParams(next, 0);
+  };
+
+  const handleClear = () => {
+    updateUrlParams('', 0);
+    focusInput();
+  };
+
+  const updatePage = (nextPageZeroBased: number) => {
+    const clamped = Math.min(Math.max(nextPageZeroBased, 0), totalPages - 1);
+    updateUrlParams(query, clamped);
   };
 
   return (
     <main
       id="main-content"
-      className="flex-1 min-h-0 w-full flex flex-col items-center justify-center px-4 py-2 overflow-hidden"
+      className="relative z-10 flex-1 min-h-0 w-full overflow-y-auto px-4 py-2 flex"
     >
       {/* SEO: crawler-accessible full link list */}
       <nav aria-label="all bits archive" className="sr-only">
         <ul>
           {bits.map((bit) => (
             <li key={bit.id}>
-              <Link href={`/bits/${bit.slug}`}>{bit.title} - {bit.type} ({bit.date})</Link>
+              <Link href={`/bits/${bit.slug}`}>{bit.title} ({bit.date})</Link>
             </li>
           ))}
         </ul>
       </nav>
 
-      <div className="w-full max-w-[92vw] md:max-w-3xl max-h-full flex flex-col">
+      <div className="my-auto mx-auto w-full max-w-[92vw] md:max-w-3xl flex flex-col">
 
-        <header className="flex items-center justify-between gap-4 mb-4 shrink-0">
-          <h1 className="text-[clamp(24px,calc(14.94px_+_1.36dvh),27.6px)] md:text-4xl font-bold whitespace-nowrap">bits &amp; logs</h1>
+        <header className="flex items-center justify-between gap-4 mb-2.5 md:mb-3.5 shrink-0">
+          <div className="flex items-baseline gap-3">
+            <h1 className="text-[clamp(22px,3dvh,28px)] md:text-4xl font-bold whitespace-nowrap">bits &amp; logs</h1>
+            <span aria-live="polite" className="text-xs md:text-sm font-bold opacity-60 whitespace-nowrap">
+              {normalizedQuery
+                ? `${matchingBits.length} of ${bits.length}`
+                : `${bits.length} ${bits.length === 1 ? 'entry' : 'entries'}`}
+            </span>
+          </div>
 
-          <nav aria-label="content filter" className="brutalist flex p-1 gap-1 shrink-0">
-            {FILTERS.map((type) => (
-              <button
-                key={type}
-                onClick={() => handleFilterChange(type)}
-                aria-pressed={filter === type}
-                className={`px-3 py-1 text-[clamp(12px,calc(6.97px_+_0.75dvh),14px)] md:text-sm font-bold cursor-pointer font-pixel-square ${filter === type ? 'bg-neutral-950 text-neutral-100' : 'opacity-60'
-                  }`}
-              >
-                {type}
-              </button>
-            ))}
-          </nav>
+          <button
+            type="button"
+            onClick={toggleSearch}
+            aria-expanded={isSearchOpen}
+            aria-controls="bits-search-drawer"
+            aria-label={isSearchOpen ? 'close search' : 'search bits'}
+            className="brutalist px-2.5 py-1 md:px-3 md:py-1.5 text-xs md:text-sm font-bold cursor-pointer select-none shrink-0"
+          >
+            {isSearchOpen ? 'close' : 'search'}
+          </button>
         </header>
 
-        <section aria-label="bits list" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-2.5 pr-1 pb-1">
+        {/* Animated search drawer */}
+        <div
+          id="bits-search-drawer"
+          aria-hidden={!isSearchOpen}
+          className={`grid transition-[grid-template-rows,opacity,margin] duration-150 ease-out shrink-0 ${
+            isSearchOpen
+              ? 'grid-rows-[1fr] opacity-100 mb-2.5 md:mb-3.5'
+              : 'grid-rows-[0fr] opacity-0 mb-0 pointer-events-none'
+          }`}
+        >
+          <div className="overflow-hidden pb-[4px] pr-[4px]">
+            <div className="brutalist flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2">
+              <span aria-hidden="true" className="text-xs md:text-sm font-bold opacity-50 select-none">
+                /
+              </span>
+              <input
+                ref={inputRef}
+                type="search"
+                value={query}
+                tabIndex={isSearchOpen ? 0 : -1}
+                onChange={(e) => handleQueryChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    if (query) {
+                      updateUrlParams('', 0);
+                    } else {
+                      setSearchExpanded(false);
+                      inputRef.current?.blur();
+                    }
+                  }
+                }}
+                placeholder="search by title..."
+                aria-label="search bits by title"
+                className="w-full bg-transparent text-sm md:text-base font-bold placeholder:font-medium placeholder:opacity-45 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  aria-label="clear search query"
+                  className="text-xs font-bold px-1.5 py-0.5 border border-current cursor-pointer select-none shrink-0"
+                >
+                  clear
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <section
+          aria-label="bits list"
+          className="grid grid-cols-1 md:grid-cols-2 content-start gap-2 md:gap-4 pb-1 min-h-[12.5rem] md:min-h-[15.5rem]"
+        >
           {displayedBits.length > 0 ? (
-            displayedBits.map((bit) => (
+            displayedBits.map((bit, idx) => (
               <Link
-                key={bit.id}
+                key={`${bit.id}-${normalizedQuery}`}
                 href={`/bits/${bit.slug}`}
                 aria-label={`read bit: ${bit.title}`}
-                className="brutalist block p-3 md:p-5"
+                style={{ animationDelay: `${idx * 30}ms` }}
+                className="brutalist bit-enter flex flex-col justify-between gap-2 md:gap-3 md:min-h-[6.75rem] p-3 md:p-5"
               >
-                <div className="flex items-center gap-2 mb-1.5 text-[clamp(12px,calc(6.97px_+_0.75dvh),14px)] font-bold">
+                <h2 className="text-[clamp(15px,2dvh,17px)] md:text-xl font-bold leading-snug">
+                  {renderHighlightedTitle(bit.title, normalizedQuery)}
+                </h2>
+                <div className="flex items-center justify-between gap-2 text-xs font-bold opacity-60">
                   <span>{bit.date}</span>
-                  <span className="px-1.5 py-0.5 border border-current text-[clamp(10px,calc(7.48px_+_0.38dvh),11px)]">{bit.type}</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </div>
-                <h2 className="text-[clamp(16px,calc(9.96px_+_0.91dvh),18.4px)] md:text-xl font-bold leading-snug">{bit.title}</h2>
               </Link>
             ))
           ) : (
-            <div className="py-10 flex items-center justify-center opacity-50 font-pixel-square text-[clamp(12px,calc(6.97px_+_0.75dvh),14px)]">
-              [ nothing here ]
+            <div className="col-span-full py-10 flex flex-col items-center justify-center gap-3 text-center bit-enter">
+              <p className="opacity-60 text-[clamp(12px,1.7dvh,14px)] md:text-sm font-bold">
+                [ nothing matched &ldquo;{query.trim()}&rdquo; ]
+              </p>
+              {query && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="brutalist px-3 py-1 text-xs font-bold cursor-pointer select-none"
+                >
+                  reset search
+                </button>
+              )}
             </div>
           )}
         </section>
 
-        <footer className="mt-4 flex justify-center items-center gap-3 shrink-0 pt-2">
-          <button
-            aria-label="previous page"
-            onClick={() => setCurrentPage((p) => p - 1)}
-            disabled={currentPage === 0}
-            className="brutalist cursor-pointer w-9 h-9 md:w-10 md:h-10 flex items-center justify-center disabled:invisible font-bold font-pixel-square text-sm"
-          >
-            <span aria-hidden="true">&lt;</span>
-          </button>
+        {totalPages > 1 && (
+          <footer className="mt-2.5 md:mt-4 flex justify-center items-center gap-3 shrink-0 pt-1 select-none">
+            <button
+              aria-label="previous page"
+              onClick={() => updatePage(currentPage - 1)}
+              disabled={currentPage === 0}
+              className="brutalist cursor-pointer w-8 h-8 md:w-10 md:h-10 flex items-center justify-center disabled:invisible font-bold text-sm"
+            >
+              <span aria-hidden="true">&lt;</span>
+            </button>
 
-          <span className="text-[clamp(12px,calc(6.97px_+_0.75dvh),14px)] font-bold">
-            page {currentPage + 1} of {totalPages}
-          </span>
+            <span className="text-xs md:text-sm font-bold">
+              page {currentPage + 1} of {totalPages}
+            </span>
 
-          <button
-            aria-label="next page"
-            onClick={() => setCurrentPage((p) => p + 1)}
-            disabled={currentPage >= totalPages - 1}
-            className="brutalist cursor-pointer w-9 h-9 md:w-10 md:h-10 flex items-center justify-center disabled:invisible font-bold text-sm"
-          >
-            <span aria-hidden="true">&gt;</span>
-          </button>
-        </footer>
+            <button
+              aria-label="next page"
+              onClick={() => updatePage(currentPage + 1)}
+              disabled={currentPage >= totalPages - 1}
+              className="brutalist cursor-pointer w-8 h-8 md:w-10 md:h-10 flex items-center justify-center disabled:invisible font-bold text-sm"
+            >
+              <span aria-hidden="true">&gt;</span>
+            </button>
+          </footer>
+        )}
 
       </div>
     </main>

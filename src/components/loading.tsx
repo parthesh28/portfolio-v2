@@ -4,27 +4,39 @@ import { usePathname } from 'next/navigation'
 
 const Loading = () => {
     const pathname = usePathname();
-    const [order, setOrder] = useState<number[]>([]);
-    const [progress, setProgress] = useState(-1); 
+    const [{ order, progress }, setAnim] = useState<{ order: number[]; progress: number }>({
+        order: [],
+        progress: -1,
+    });
 
     useEffect(() => {
         const shuffledIndices = Array.from({ length: 16 }, (_, i) => i)
             .sort(() => Math.random() - 0.5);
 
-        setOrder(shuffledIndices);
-        setProgress(0);
-        const interval = setInterval(() => {
-            setProgress((prev) => {
-                if (prev >= 15) {
-                    clearInterval(interval);
-                    setTimeout(() => setProgress(-1), 70); 
-                    return 16;
-                }
-                return prev + 1;
-            });
-        }, 15);
+        let intervalId: ReturnType<typeof setInterval> | undefined;
+        let hideTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
-        return () => clearInterval(interval);
+        const startTimeoutId = setTimeout(() => {
+            setAnim({ order: shuffledIndices, progress: 0 });
+            intervalId = setInterval(() => {
+                setAnim((prev) => {
+                    if (prev.progress >= 15) {
+                        clearInterval(intervalId);
+                        hideTimeoutId = setTimeout(() => {
+                            setAnim({ order: [], progress: -1 });
+                        }, 70);
+                        return { ...prev, progress: 16 };
+                    }
+                    return { ...prev, progress: prev.progress + 1 };
+                });
+            }, 15);
+        }, 0);
+
+        return () => {
+            clearTimeout(startTimeoutId);
+            if (intervalId) clearInterval(intervalId);
+            if (hideTimeoutId) clearTimeout(hideTimeoutId);
+        };
     }, [pathname]);
 
     if (progress === -1) return null;
@@ -32,7 +44,10 @@ const Loading = () => {
     const activeIndices = new Set(order.slice(0, progress));
 
     return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center backdrop-blur-lg bg-white/30 cursor-wait">
+        <div
+            aria-hidden="true"
+            className="fixed inset-0 z-[9999] flex items-center justify-center backdrop-blur-lg bg-white/30 cursor-wait select-none"
+        >
             <div className="flex flex-col items-center gap-6">
                 <div className="w-16 h-16 border-4 border-current p-1 grid grid-cols-4 gap-1">
                     {Array.from({ length: 16 }).map((_, i) => (
@@ -42,7 +57,7 @@ const Loading = () => {
                         />
                     ))}
                 </div>
-                <p className="text-xs font-pixel-square font-bold">
+                <p className="text-xs font-bold">
                     loading...
                 </p>
 
