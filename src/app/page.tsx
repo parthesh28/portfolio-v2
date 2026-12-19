@@ -37,7 +37,7 @@ export default function Home() {
             viewBox={`0 0 ${PORTRAIT_COLS} ${PORTRAIT_ROWS}`}
             role="img"
             aria-label="ascii portrait of parthesh purohit"
-            className="w-[140px] sm:w-[165px] md:w-[215px] aspect-[116/196] block text-zinc-900"
+            className="w-[clamp(145px,24dvh,185px)] sm:w-[clamp(165px,26dvh,200px)] md:w-[215px] aspect-[116/196] block text-zinc-900"
           >
             <path d={PORTRAIT_BLOCK_PATH} fill="currentColor" />
           </svg>
