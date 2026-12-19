@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | parthesh purohit",
   },
   description: "just a human",
-  keywords: ["parthesh purohit", "systems engineer", "rust", "typescript", "java", "python"],
+  keywords: ["parthesh purohit"],
   authors: [{ name: "parthesh purohit" }],
   creator: "parthesh purohit",
   metadataBase: new URL("https://parthesh.in"),
@@ -52,9 +52,8 @@ const jsonLd = {
     "https://x.com/parthesh28",
     "https://linkedin.com/in/parthesh28",
     "https://instagram.com/parthesh28",
+    "https://t.me/parthesh28",
   ],
-  jobTitle: "Systems Engineer",
-  knowsAbout: ["Java", "Rust", "TypeScript", "Python"],
 };
 
 export default function RootLayout({

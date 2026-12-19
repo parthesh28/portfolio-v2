@@ -7,7 +7,7 @@ export const generateStaticParams = async () =>
   bits.map((bit) => ({ slug: bit.slug }));
 
 /** Extract a clean description snippet from a bit's content. */
-function getSnippet(content: string, maxLen = 155): string {
+function getSnippet(content: string, maxLen = 120): string {
   const clean = content.replace(/\s+/g, ' ').trim();
   if (clean.length <= maxLen) return clean;
   return clean.slice(0, clean.lastIndexOf(' ', maxLen)) + '...';

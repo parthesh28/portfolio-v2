@@ -7,7 +7,7 @@ const projects = [
     type: 'project',
     title: 'procall',
     description: 'an enterprise automotive recall execution, population mapping, and campaign duration forecasting platform. built on a decoupled two-tier architecture with a django web portal, a standalone fastapi backend, a postgresql console cli, and an ml forecasting pipeline.',
-    tags: ['python', 'fastapi', 'django', 'postgresql'],
+    tags: ['python', 'fastapi', 'django', 'postgresql', 'ml'],
     links: { github: 'https://github.com/parthesh28/procall', live: undefined },
     status: 'dec 2026',
   },

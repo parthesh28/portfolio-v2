@@ -226,13 +226,12 @@ export default function BitsClient() {
           className="grid grid-cols-1 md:grid-cols-2 content-start gap-2 md:gap-4 pb-1 min-h-[12.5rem] md:min-h-[15.5rem]"
         >
           {displayedBits.length > 0 ? (
-            displayedBits.map((bit, idx) => (
+            displayedBits.map((bit) => (
               <Link
-                key={`${bit.id}-${normalizedQuery}`}
+                key={bit.id}
                 href={`/bits/${bit.slug}`}
                 aria-label={`read bit: ${bit.title}`}
-                style={{ animationDelay: `${idx * 30}ms` }}
-                className="brutalist bit-enter flex flex-col justify-between gap-2 md:gap-3 md:min-h-[6.75rem] p-3 md:p-5"
+                className="brutalist flex flex-col justify-between gap-2 md:gap-3 md:min-h-[6.75rem] p-3 md:p-5"
               >
                 <h2 className="text-[clamp(15px,2dvh,17px)] md:text-xl font-bold leading-snug">
                   {renderHighlightedTitle(bit.title, normalizedQuery)}
@@ -244,7 +243,7 @@ export default function BitsClient() {
               </Link>
             ))
           ) : (
-            <div className="col-span-full py-10 flex flex-col items-center justify-center gap-3 text-center bit-enter">
+            <div className="col-span-full py-10 flex flex-col items-center justify-center gap-3 text-center">
               <p className="opacity-60 text-[clamp(12px,1.7dvh,14px)] md:text-sm font-bold">
                 [ nothing matched &ldquo;{query.trim()}&rdquo; ]
               </p>

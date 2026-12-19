@@ -80,24 +80,3 @@ a.brutalist:active {
   border: 2px solid var(--border-color);
   box-shadow: 3px 0px 0 var(--shadow-color) !important;
 }
-
-@keyframes bit-enter {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.bit-enter {
-  animation: bit-enter 140ms ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bit-enter {
-    animation: none;
-  }
-}

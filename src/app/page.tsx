@@ -54,24 +54,27 @@ export default function Home() {
           </header>
 
           <section className="border-l-2 border-dashed border-current pl-3 md:pl-4">
-            <blockquote className="inline-flex items-center gap-1 md:gap-1.5 text-[clamp(13px,1.75dvh,15px)] md:text-base font-medium leading-none">
-              <span aria-hidden="true" className="text-4xl md:text-5xl font-bold select-none leading-none">
+            <blockquote className="flex items-start gap-1 md:gap-1.5 text-[clamp(13px,1.75dvh,15px)] md:text-base font-medium leading-tight tracking-tight">
+              <span aria-hidden="true" className="text-2xl md:text-3xl font-bold select-none leading-[0.85] shrink-0">
                 &ldquo;
               </span>
-              <span className="text-center leading-[1.1] tracking-tight">
+              <em className="italic">
                 i can love anything if i
                 <br />
-                spend enough time with it.
-              </span>
-              <span aria-hidden="true" className="text-4xl md:text-5xl font-bold select-none leading-none">
-                &rdquo;
-              </span>
+                spend enough time with{' '}
+                <span className="whitespace-nowrap">
+                  it.
+                  <span aria-hidden="true" className="not-italic text-2xl md:text-3xl font-bold select-none leading-[0] align-[-0.18em] ml-1 inline-block">
+                    &rdquo;
+                  </span>
+                </span>
+              </em>
             </blockquote>
           </section>
 
           <section className="flex flex-col gap-1.5 border-l-2 border-dashed border-current pl-3 md:pl-4">
             <div className="flex items-center gap-1.5 text-[clamp(14px,1.9dvh,16px)] md:text-base font-bold">
-              <span aria-hidden="true">&gt;</span>
+              <span className="w-2 h-2 bg-current shrink-0" aria-hidden="true" />
               <span>things i work with:</span>
             </div>
             <p className="text-[clamp(12px,1.7dvh,14px)] md:text-sm font-medium flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -88,7 +91,7 @@ export default function Home() {
 
           <section className="flex flex-col gap-1.5 border-l-2 border-dashed border-current pl-3 md:pl-4">
             <div className="flex items-center gap-1.5 text-[clamp(14px,1.9dvh,16px)] md:text-base font-bold">
-              <span aria-hidden="true">&gt;</span>
+              <span className="w-2 h-2 bg-current shrink-0" aria-hidden="true" />
               <span>extras:</span>
             </div>
             <ul className="text-[clamp(12px,1.7dvh,14px)] md:text-sm font-medium space-y-1">
