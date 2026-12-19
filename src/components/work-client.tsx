@@ -7,7 +7,7 @@ const projects = [
     type: 'project',
     title: 'procall',
     description: 'an enterprise automotive recall execution, population mapping, and campaign duration forecasting platform. built on a decoupled two-tier architecture with a django web portal, a standalone fastapi backend, a postgresql console cli, and an ml forecasting pipeline.',
-    tags: ['python', 'fastapi', 'django', 'postgresql', 'ml'],
+    tags: ['fastapi', 'django', 'postgresql', 'ml'],
     links: { github: 'https://github.com/parthesh28/procall', live: undefined },
     status: 'dec 2026',
   },
@@ -34,7 +34,7 @@ const experiences = [
     type: 'experience',
     title: 'systems engineer @ tcs',
     description: 'joined tata consultancy services as a systems engineer. completed comprehensive python training covering object-oriented programming (oop), backend development with django and fastapi, postgresql database design, and logical problem solving.',
-    tags: ['python', 'django', 'fastapi', 'postgresql'],
+    tags: ['django', 'fastapi', 'postgresql'],
     links: { github: undefined, live: 'https://www.tcs.com' },
     status: 'oct 2026 - present',
   },
@@ -43,7 +43,7 @@ const experiences = [
     title: 'claude certified architect - professional',
     description: 'earned the claude certified architect – professional credential issued by anthropic. validated skills in designing and leading enterprise-scale claude deployments, integration architecture, context engineering, system evaluation and optimization, and ai governance.',
     tags: ['architecture', 'context engineering', 'governance'],
-    links: { github: undefined, live: 'https://www.anthropic.com' },
+    links: { github: undefined, live: 'https://academy.claude.com/' },
     status: 'nov 2026',
   },
   {
@@ -112,7 +112,7 @@ function WorkCardContent({
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0 ml-auto">
           {item.links?.github &&
             (isGhost ? (
               <span className={linkClass}>code</span>
