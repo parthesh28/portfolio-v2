@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Devanagari } from "next/font/google";
+import { Anek_Devanagari } from "next/font/google";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import Loading from "@/components/loading";
@@ -8,10 +8,10 @@ import { GeistSansNonVariable } from "geist/font/sans-non-variable";
 import { GeistPixelSquare } from "geist/font/pixel";
 import "./globals.css";
 
-const devanagari = Noto_Sans_Devanagari({
+const asar = Anek_Devanagari({
   subsets: ["devanagari"],
-  weight: "900",
-  variable: "--font-noto-devanagari",
+  weight: "800",
+  variable: "--font-anek",
   display: "swap",
 });
 
@@ -63,7 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSansNonVariable.variable} ${GeistPixelSquare.variable} ${devanagari.variable}`}
+      className={`${GeistSansNonVariable.variable} ${GeistPixelSquare.variable} ${asar.variable}`}
     >
       <head>
         <script

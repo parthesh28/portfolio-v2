@@ -46,7 +46,7 @@ export default function Home() {
         <article className="flex flex-col gap-2.5 md:gap-4 w-full max-w-sm md:w-auto md:max-w-none">
           <header className="flex flex-col border-l-2 border-dashed border-current pl-3 md:pl-4">
             <h1 className="text-[clamp(16px,2.1dvh,18.4px)] md:text-xl font-normal leading-snug">
-              this is <span className="font-bold">parthesh purohit</span>.
+              i&apos;m <span className="font-bold">parthesh purohit</span>.
             </h1>
             <p className="text-[clamp(14px,1.9dvh,16px)] md:text-base">
               just a human.
@@ -108,7 +108,7 @@ export default function Home() {
                 </a>
               </li>
               <li>
-                + playing chess on{' '}
+                + learning chess on{' '}
                 <a className="font-bold" href="https://www.chess.com/member/parthesh28" target="_blank" rel="noopener noreferrer">
                   @chess.com
                 </a>

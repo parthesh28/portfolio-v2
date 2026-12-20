@@ -1,6 +1,6 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { bits } from '@/utils/bits'
+import { BackToBitsLink } from '@/components/bits-client'
 import type { Metadata } from 'next'
 
 export const generateStaticParams = async () =>
@@ -84,14 +84,7 @@ export default async function BitDetail({
       <article className="my-auto mx-auto w-full max-w-[92vw] md:max-w-3xl flex flex-col gap-4 md:gap-5">
 
         <header className="flex items-center justify-between gap-4 shrink-0">
-          <Link
-            href="/bits"
-            aria-label="back to bits list"
-            className="text-base md:text-lg font-bold"
-          >
-            <span aria-hidden="true">&lt; </span>
-            <span className="underline underline-offset-2 decoration-2">back</span>
-          </Link>
+          <BackToBitsLink />
           <div className="text-[clamp(12px,1.7dvh,14px)] md:text-sm font-bold opacity-70">
             <span>{bit.date}</span>
           </div>

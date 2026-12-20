@@ -45,6 +45,36 @@ function renderHighlightedTitle(title: string, query: string) {
   );
 }
 
+const subscribeNoop = () => () => {};
+
+/** Back link on bit detail pages that preserves the /bits page and search query. */
+export function BackToBitsLink() {
+  const search = useSyncExternalStore(
+    subscribeNoop,
+    () => window.location.search,
+    () => ''
+  );
+
+  const source = new URLSearchParams(search);
+  const backParams = new URLSearchParams();
+  const q = source.get('q');
+  const page = source.get('page');
+  if (q) backParams.set('q', q);
+  if (page && Number.parseInt(page, 10) > 1) backParams.set('page', page);
+  const qs = backParams.toString();
+
+  return (
+    <Link
+      href={qs ? `/bits?${qs}` : '/bits'}
+      aria-label="back to bits list"
+      className="text-base md:text-lg font-bold"
+    >
+      <span aria-hidden="true">&lt; </span>
+      <span className="underline underline-offset-2 decoration-2">back</span>
+    </Link>
+  );
+}
+
 export default function BitsClient() {
   const search = useSyncExternalStore(
     subscribeToSearch,
@@ -130,6 +160,12 @@ export default function BitsClient() {
     const clamped = Math.min(Math.max(nextPageZeroBased, 0), totalPages - 1);
     updateUrlParams(query, clamped);
   };
+
+  const detailParams = new URLSearchParams();
+  if (query) detailParams.set('q', query);
+  if (currentPage > 0) detailParams.set('page', String(currentPage + 1));
+  const detailQs = detailParams.toString();
+  const detailSuffix = detailQs ? `?${detailQs}` : '';
 
   return (
     <main
@@ -229,7 +265,7 @@ export default function BitsClient() {
             displayedBits.map((bit) => (
               <Link
                 key={bit.id}
-                href={`/bits/${bit.slug}`}
+                href={`/bits/${bit.slug}${detailSuffix}`}
                 aria-label={`read bit: ${bit.title}`}
                 className="brutalist flex flex-col justify-between gap-2 md:gap-3 md:min-h-[6.75rem] p-3 md:p-5"
               >

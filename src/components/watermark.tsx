@@ -2,7 +2,7 @@
 import { usePathname } from 'next/navigation'
 
 const BASE_WORD_CLASS =
-  'block whitespace-nowrap leading-none font-black opacity-30 ' +
+  'block whitespace-nowrap leading-none opacity-30 ' +
   'text-[var(--background)] [paint-order:stroke_fill] ' +
   '[-webkit-text-stroke:0.025em_var(--border-color)]';
 
@@ -20,7 +20,7 @@ function getWatermarkConfig(pathname: string | null): WatermarkConfig {
     return {
       top: '///',
       bottom: '</>',
-      fontClass: 'font-sans tracking-tighter',
+      fontClass: 'font-sans font-black tracking-tighter',
       topOffsetClass: '-translate-x-[0.12em]',
       bottomOffsetClass: 'translate-x-[0.12em]',
     };
@@ -30,7 +30,7 @@ function getWatermarkConfig(pathname: string | null): WatermarkConfig {
     return {
       top: '##',
       bottom: '!?',
-      fontClass: 'font-sans tracking-tighter',
+      fontClass: 'font-sans font-black tracking-tighter',
       topOffsetClass: '-translate-x-[0.12em]',
       bottomOffsetClass: 'translate-x-[0.1em]',
     };
@@ -39,9 +39,9 @@ function getWatermarkConfig(pathname: string | null): WatermarkConfig {
   return {
     top: 'तत् त्वम्',
     bottom: 'असि',
-    fontClass: 'font-[family-name:var(--font-noto-devanagari)]',
-    topOffsetClass: '-translate-x-[0.08em]',
-    bottomOffsetClass: 'translate-x-[0.1em]',
+    fontClass: 'font-[family-name:var(--font-anek)] font-normal',
+    topOffsetClass: '-translate-x-[0.2em]',
+    bottomOffsetClass: 'translate-x-[0.2em]',
     lang: 'sa',
   };
 }
@@ -58,7 +58,7 @@ export default function Watermark() {
       className="pointer-events-none select-none fixed inset-x-0 -z-10
                  top-[var(--nav-h)] bottom-[var(--foot-h)]
                  overflow-x-clip flex flex-col justify-between
-                 text-[clamp(3rem,11vw,9rem)]"
+                 text-[clamp(3.75rem,14vw,9rem)]"
     >
       <span className={`${BASE_WORD_CLASS} ${fontClass} self-start ${topOffsetClass}`}>
         {top}
