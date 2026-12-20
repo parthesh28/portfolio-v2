@@ -274,7 +274,7 @@ export default function BitsClient() {
                 </h2>
                 <div className="flex items-center justify-between gap-2 text-xs font-bold opacity-60">
                   <span>{bit.date}</span>
-                  <span aria-hidden="true">&rarr;</span>
+                  <span aria-hidden="true">&gt;</span>
                 </div>
               </Link>
             ))
