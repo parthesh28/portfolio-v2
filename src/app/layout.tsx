@@ -8,7 +8,7 @@ import { GeistSansNonVariable } from "geist/font/sans-non-variable";
 import { GeistPixelSquare } from "geist/font/pixel";
 import "./globals.css";
 
-const asar = Anek_Devanagari({
+const anek = Anek_Devanagari({
   subsets: ["devanagari"],
   weight: "800",
   variable: "--font-anek",
@@ -63,7 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSansNonVariable.variable} ${GeistPixelSquare.variable} ${asar.variable}`}
+      className={`${GeistSansNonVariable.variable} ${GeistPixelSquare.variable} ${anek.variable}`}
     >
       <head>
         <script

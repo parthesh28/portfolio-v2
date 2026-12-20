@@ -39,7 +39,7 @@ function getWatermarkConfig(pathname: string | null): WatermarkConfig {
   return {
     top: 'तत् त्वम्',
     bottom: 'असि',
-    fontClass: 'font-[family-name:var(--font-anek)] font-normal',
+    fontClass: 'font-[family-name:var(--font-anek)] font-extrabold',
     topOffsetClass: '-translate-x-[0.2em]',
     bottomOffsetClass: 'translate-x-[0.2em]',
     lang: 'sa',

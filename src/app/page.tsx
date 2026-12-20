@@ -44,7 +44,7 @@ export default function Home() {
         </div>
 
         <article className="flex flex-col gap-2.5 md:gap-4 w-full max-w-sm md:w-auto md:max-w-none">
-          <header className="flex flex-col border-l-2 border-dashed border-current pl-3 md:pl-4">
+          <header className="flex flex-col border-l-2 border-current pl-3 md:pl-4">
             <h1 className="text-[clamp(16px,2.1dvh,18.4px)] md:text-xl font-normal leading-snug">
               i&apos;m <span className="font-bold">parthesh purohit</span>.
             </h1>
@@ -53,7 +53,7 @@ export default function Home() {
             </p>
           </header>
 
-          <section className="border-l-2 border-dashed border-current pl-3 md:pl-4">
+          <section className="border-l-2 border-current pl-3 md:pl-4">
             <blockquote className="flex items-start gap-1 md:gap-1.5 text-[clamp(13px,1.75dvh,15px)] md:text-base font-medium leading-tight tracking-tight">
               <span aria-hidden="true" className="text-2xl md:text-3xl font-bold select-none leading-[0.85] shrink-0">
                 &ldquo;
@@ -72,7 +72,7 @@ export default function Home() {
             </blockquote>
           </section>
 
-          <section className="flex flex-col gap-1.5 border-l-2 border-dashed border-current pl-3 md:pl-4">
+          <section className="flex flex-col gap-1.5 border-l-2 border-current pl-3 md:pl-4">
             <div className="flex items-center gap-1.5 text-[clamp(14px,1.9dvh,16px)] md:text-base font-bold">
               <span className="w-2 h-2 bg-current shrink-0" aria-hidden="true" />
               <span>things i work with:</span>
@@ -89,7 +89,7 @@ export default function Home() {
             </p>
           </section>
 
-          <section className="flex flex-col gap-1.5 border-l-2 border-dashed border-current pl-3 md:pl-4">
+          <section className="flex flex-col gap-1.5 border-l-2 border-current pl-3 md:pl-4">
             <div className="flex items-center gap-1.5 text-[clamp(14px,1.9dvh,16px)] md:text-base font-bold">
               <span className="w-2 h-2 bg-current shrink-0" aria-hidden="true" />
               <span>extras:</span>

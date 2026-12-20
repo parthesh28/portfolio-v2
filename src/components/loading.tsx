@@ -24,12 +24,12 @@ const Loading = () => {
                         clearInterval(intervalId);
                         hideTimeoutId = setTimeout(() => {
                             setAnim({ order: [], progress: -1 });
-                        }, 70);
+                        }, 58);
                         return { ...prev, progress: 16 };
                     }
                     return { ...prev, progress: prev.progress + 1 };
                 });
-            }, 15);
+            }, 12);
         }, 0);
 
         return () => {

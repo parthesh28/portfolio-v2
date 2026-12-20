@@ -50,7 +50,8 @@ body {
 
   a[target="_blank"],
   a[href^="http://"],
-  a[href^="https://"] {
+  a[href^="https://"],
+  a[href^="mailto:"] {
     text-decoration: underline;
   }
 }

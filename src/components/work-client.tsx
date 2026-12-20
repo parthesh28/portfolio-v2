@@ -43,7 +43,7 @@ const experiences = [
     title: 'claude certified architect - professional',
     description: 'earned the claude certified architect – professional credential issued by anthropic. validated skills in designing and leading enterprise-scale claude deployments, integration architecture, context engineering, system evaluation and optimization, and ai governance.',
     tags: ['architecture', 'context engineering', 'governance'],
-    links: { github: undefined, live: 'https://academy.claude.com/' },
+    links: { github: undefined, live: 'https://www.credly.com/badges/813a706f-9c11-462d-8fb7-080110095489' },
     status: 'nov 2026',
   },
   {
@@ -51,7 +51,7 @@ const experiences = [
     title: 'claude certified developer - professional',
     description: 'earned the claude certified developer – professional credential issued by anthropic. validated accountability for production claude systems including durable multi-agent orchestration, retrieval integrations, release-gating llm evaluations, cost/latency optimization, and agent security.',
     tags: ['multi-agent', 'llm evals', 'security'],
-    links: { github: undefined, live: 'https://www.anthropic.com' },
+    links: { github: undefined, live: 'https://www.credly.com/badges/5a984be0-3024-416d-92d0-2ea35a041d6b' },
     status: 'nov 2026',
   },
 ];
@@ -69,7 +69,11 @@ function WorkCardContent({
   isGhost?: boolean;
 }) {
   const isProject = item.type === 'project';
-  const liveLabel = isProject ? 'live' : 'visit org';
+  const liveLabel = item.links?.live?.includes('credly.com')
+    ? 'verify'
+    : isProject
+      ? 'live'
+      : 'visit org';
   const linkClass =
     'brutalist px-2.5 py-1 text-[clamp(12px,1.7dvh,14px)] md:text-sm font-bold !no-underline select-none';
 
@@ -80,7 +84,7 @@ function WorkCardContent({
         isGhost ? 'invisible pointer-events-none select-none' : ''
       }`}
     >
-      <header className="flex justify-between items-center mb-3 border-b-2 border-dotted border-current pb-2.5">
+      <header className="flex justify-between items-center mb-3 border-b-2 border-current pb-2.5">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 bg-current" aria-hidden="true" />
           <span className="text-[clamp(12px,1.7dvh,14px)] md:text-sm font-bold">
